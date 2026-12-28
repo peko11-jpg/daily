@@ -1,0 +1,27 @@
+name: daily-commits
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # svaki dan u 09:17 UTC
+  workflow_dispatch:        # dugme za rucno pokretanje
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Napravi 1-10 commitova i pushuj
+        run: |
+          git config user.name "peko11-jpg"
+          git config user.email "lukapekovic006@gmail.com"
+          N=$((RANDOM % 10 + 1))
+          for i in $(seq 1 $N); do
+            date -u +"%F %T.%N" >> log.txt
+            git add log.txt
+            git commit -m "daily log $i/$N"
+          done
+          git push
